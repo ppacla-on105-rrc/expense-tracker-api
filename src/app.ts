@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import expenseRoutes from "./routes/expenseRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
+import budgetRoutes from "./routes/budgetRoutes";
 
 const app: Express = express();
 
@@ -16,5 +17,6 @@ app.get("/api/v1/health", (req, res) => {
 
 app.use("/api/v1/expenses", expenseRoutes);
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/budgets", budgetRoutes);
 
 export default app;
