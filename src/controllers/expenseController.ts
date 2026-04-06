@@ -1,0 +1,51 @@
+import { Request, Response } from "express";
+import {
+  getExpenses,
+  getExpense,
+  addExpense,
+  editExpense,
+  removeExpense
+} from "../services/expenseService";
+
+export const getAllExpensesController = (req: Request, res: Response): void => {
+  const expenses = getExpenses();
+  res.status(200).json(expenses);
+};
+
+export const getExpenseByIdController = (req: Request, res: Response): void => {
+  const expense = getExpense(req.params.id as string);
+
+  if (!expense) {
+    res.status(404).json({ message: "Expense not found" });
+    return;
+  }
+
+  res.status(200).json(expense);
+};
+
+export const createExpenseController = (req: Request, res: Response): void => {
+  const newExpense = addExpense(req.body);
+  res.status(201).json(newExpense);
+};
+
+export const updateExpenseController = (req: Request, res: Response): void => {
+  const updated = editExpense(req.params.id as string, req.body);
+
+  if (!updated) {
+    res.status(404).json({ message: "Expense not found" });
+    return;
+  }
+
+  res.status(200).json(updated);
+};
+
+export const deleteExpenseController = (req: Request, res: Response): void => {
+  const deleted = removeExpense(req.params.id as string);
+
+  if (!deleted) {
+    res.status(404).json({ message: "Expense not found" });
+    return;
+  }
+
+  res.status(200).json({ message: "Expense deleted" });
+};
