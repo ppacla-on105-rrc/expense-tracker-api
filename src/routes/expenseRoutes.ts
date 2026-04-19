@@ -1,3 +1,4 @@
+import { mockAuth } from "../middleware/mockAuth";
 import { Router } from "express";
 import {
   getAllExpensesController,
@@ -19,9 +20,9 @@ const router = Router();
  *       200:
  *         description: A list of expenses
  */
-router.get("/", getAllExpensesController);
+router.get("/", mockAuth, getAllExpensesController);
 
-router.get("/user/:userId", getExpensesByUserController);
+router.get("/user/:userId", mockAuth, getExpensesByUserController);
 
 
 /**
@@ -52,7 +53,7 @@ router.get("/:id", getExpenseByIdController);
  *       201:
  *         description: Expense created
  */
-router.post("/", createExpenseController);
+router.post("/", mockAuth, createExpenseController);
 
 /**
  * @swagger
