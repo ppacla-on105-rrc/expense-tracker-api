@@ -75,6 +75,13 @@ export const getExpensesByUserController = (
   res: Response
 ): void => {
   const userId = req.params.userId as string;
+  const authenticatedUser = req.headers["authenticated-user"] as string;
+
+  if (userId !== authenticatedUser) {
+    res.status(403).json({ message: "Forbidden: you can only access your own expenses" });
+    return;
+  }
+
   const expenses = getExpensesByUser(userId);
 
   res.status(200).json(expenses);
