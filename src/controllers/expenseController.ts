@@ -25,7 +25,26 @@ export const getExpenseByIdController = (req: Request, res: Response): void => {
 };
 
 export const createExpenseController = (req: Request, res: Response): void => {
-  const newExpense = addExpense(req.body);
+  const { title, amount, date, categoryId, userId } = req.body;
+
+  if (!title || title.trim() === "") {
+    res.status(400).json({ message: "Title is required" });
+    return;
+  }
+
+  if (amount === undefined || amount <= 0) {
+    res.status(400).json({ message: "Amount must be greater than 0" });
+    return;
+  }
+
+  const newExpense = addExpense({
+    title,
+    amount,
+    date,
+    categoryId,
+    userId
+  });
+
   res.status(201).json(newExpense);
 };
 
