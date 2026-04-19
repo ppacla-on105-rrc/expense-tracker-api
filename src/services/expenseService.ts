@@ -4,7 +4,8 @@ import {
   getExpenseById,
   createExpense,
   updateExpense,
-  deleteExpense
+  deleteExpense,
+  getExpensesByUserId
 } from "../repositories/expenseRepository";
 
 export const getExpenses = (): Expense[] => {
@@ -28,4 +29,8 @@ export const editExpense = (
 
 export const removeExpense = (id: string): boolean => {
   return deleteExpense(id);
+};
+
+export const getExpensesByUser = (userId: string): Expense[] => {
+  return getExpensesByUserId(userId);
 };

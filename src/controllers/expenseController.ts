@@ -4,7 +4,8 @@ import {
   getExpense,
   addExpense,
   editExpense,
-  removeExpense
+  removeExpense,
+  getExpensesByUser
 } from "../services/expenseService";
 
 export const getAllExpensesController = (req: Request, res: Response): void => {
@@ -48,4 +49,14 @@ export const deleteExpenseController = (req: Request, res: Response): void => {
   }
 
   res.status(200).json({ message: "Expense deleted" });
+};
+
+export const getExpensesByUserController = (
+  req: Request,
+  res: Response
+): void => {
+  const userId = req.params.userId as string;
+  const expenses = getExpensesByUser(userId);
+
+  res.status(200).json(expenses);
 };

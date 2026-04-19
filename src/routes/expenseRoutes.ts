@@ -4,7 +4,8 @@ import {
   getExpenseByIdController,
   createExpenseController,
   updateExpenseController,
-  deleteExpenseController
+  deleteExpenseController,
+  getExpensesByUserController
 } from "../controllers/expenseController";
 
 const router = Router();
@@ -19,6 +20,9 @@ const router = Router();
  *         description: A list of expenses
  */
 router.get("/", getAllExpensesController);
+
+router.get("/user/:userId", getExpensesByUserController);
+
 
 /**
  * @swagger

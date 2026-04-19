@@ -48,3 +48,7 @@ export const deleteExpense = (id: string): boolean => {
   expenses.splice(index, 1);
   return true;
 };
+
+export const getExpensesByUserId = (userId: string): Expense[] => {
+  return expenses.filter((expense) => expense.userId === userId);
+};
