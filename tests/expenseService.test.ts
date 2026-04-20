@@ -55,3 +55,20 @@ describe("Expense Service", () => {
     expect(deleted).toBe(true);
   });
 });
+
+test("should get expenses by user id", () => {
+  addExpense({
+    title: "Gas",
+    amount: 80,
+    date: "2026-04-20",
+    categoryId: "2",
+    userId: "user2"
+  });
+
+  const userExpenses = getExpenses().filter(
+    (expense) => expense.userId === "user2"
+  );
+
+  expect(userExpenses.length).toBeGreaterThan(0);
+  expect(userExpenses[0].userId).toBe("user2");
+});

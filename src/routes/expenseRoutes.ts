@@ -1,4 +1,3 @@
-import { mockAuth } from "../middleware/mockAuth";
 import { Router } from "express";
 import {
   getAllExpensesController,
@@ -8,6 +7,7 @@ import {
   deleteExpenseController,
   getExpensesByUserController
 } from "../controllers/expenseController";
+import { mockAuth } from "../middleware/mockAuth";
 
 const router = Router();
 
@@ -16,14 +16,47 @@ const router = Router();
  * /api/v1/expenses:
  *   get:
  *     summary: Get all expenses
+ *     parameters:
+ *       - in: header
+ *         name: user-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Authenticated user id
  *     responses:
  *       200:
  *         description: A list of expenses
+ *       401:
+ *         description: Unauthorized
  */
 router.get("/", mockAuth, getAllExpensesController);
 
+/**
+ * @swagger
+ * /api/v1/expenses/user/{userId}:
+ *   get:
+ *     summary: Get expenses by user id
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: header
+ *         name: user-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Authenticated user id
+ *     responses:
+ *       200:
+ *         description: Expenses for a specific user
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ */
 router.get("/user/:userId", mockAuth, getExpensesByUserController);
-
 
 /**
  * @swagger
@@ -49,9 +82,20 @@ router.get("/:id", getExpenseByIdController);
  * /api/v1/expenses:
  *   post:
  *     summary: Create a new expense
+ *     parameters:
+ *       - in: header
+ *         name: user-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Authenticated user id
  *     responses:
  *       201:
  *         description: Expense created
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
  */
 router.post("/", mockAuth, createExpenseController);
 
