@@ -8,29 +8,31 @@ import {
   getExpensesByUserId
 } from "../repositories/expenseRepository";
 
-export const getExpenses = (): Expense[] => {
+export const getExpenses = async (): Promise<Expense[]> => {
   return getAllExpenses();
 };
 
-export const getExpense = (id: string): Expense | undefined => {
+export const getExpense = async (id: string): Promise<Expense | null> => {
   return getExpenseById(id);
 };
 
-export const addExpense = (expense: Expense): Expense => {
+export const getExpensesByUser = async (
+  userId: string
+): Promise<Expense[]> => {
+  return getExpensesByUserId(userId);
+};
+
+export const addExpense = async (expense: Expense): Promise<Expense> => {
   return createExpense(expense);
 };
 
-export const editExpense = (
+export const editExpense = async (
   id: string,
-  updatedExpense: Expense
-): Expense | null => {
+  updatedExpense: Partial<Expense>
+): Promise<Expense | null> => {
   return updateExpense(id, updatedExpense);
 };
 
-export const removeExpense = (id: string): boolean => {
+export const removeExpense = async (id: string): Promise<boolean> => {
   return deleteExpense(id);
-};
-
-export const getExpensesByUser = (userId: string): Expense[] => {
-  return getExpensesByUserId(userId);
 };

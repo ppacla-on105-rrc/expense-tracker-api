@@ -8,13 +8,19 @@ import {
   getExpensesByUser
 } from "../services/expenseService";
 
-export const getAllExpensesController = (req: Request, res: Response): void => {
-  const expenses = getExpenses();
+export const getAllExpensesController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const expenses = await getExpenses();
   res.status(200).json(expenses);
 };
 
-export const getExpenseByIdController = (req: Request, res: Response): void => {
-  const expense = getExpense(req.params.id as string);
+export const getExpenseByIdController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const expense = await getExpense(req.params.id as string);
 
   if (!expense) {
     res.status(404).json({ message: "Expense not found" });
@@ -24,7 +30,20 @@ export const getExpenseByIdController = (req: Request, res: Response): void => {
   res.status(200).json(expense);
 };
 
-export const createExpenseController = (req: Request, res: Response): void => {
+export const getExpensesByUserController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const userId = req.params.userId as string;
+  const expenses = await getExpensesByUser(userId);
+
+  res.status(200).json(expenses);
+};
+
+export const createExpenseController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { title, amount, date, categoryId, userId } = req.body;
 
   if (!title || title.trim() === "") {
@@ -37,7 +56,7 @@ export const createExpenseController = (req: Request, res: Response): void => {
     return;
   }
 
-  const newExpense = addExpense({
+  const newExpense = await addExpense({
     title,
     amount,
     date,
@@ -48,8 +67,13 @@ export const createExpenseController = (req: Request, res: Response): void => {
   res.status(201).json(newExpense);
 };
 
-export const updateExpenseController = (req: Request, res: Response): void => {
-  const updated = editExpense(req.params.id as string, req.body);
+export const updateExpenseController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const expenseId = req.params.id as string;
+
+  const updated = await editExpense(expenseId, req.body);
 
   if (!updated) {
     res.status(404).json({ message: "Expense not found" });
@@ -58,9 +82,11 @@ export const updateExpenseController = (req: Request, res: Response): void => {
 
   res.status(200).json(updated);
 };
-
-export const deleteExpenseController = (req: Request, res: Response): void => {
-  const deleted = removeExpense(req.params.id as string);
+export const deleteExpenseController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const deleted = await removeExpense(req.params.id as string);
 
   if (!deleted) {
     res.status(404).json({ message: "Expense not found" });
@@ -68,21 +94,4 @@ export const deleteExpenseController = (req: Request, res: Response): void => {
   }
 
   res.status(200).json({ message: "Expense deleted" });
-};
-
-export const getExpensesByUserController = (
-  req: Request,
-  res: Response
-): void => {
-  const userId = req.params.userId as string;
-  const authenticatedUser = req.headers["authenticated-user"] as string;
-
-  if (userId !== authenticatedUser) {
-    res.status(403).json({ message: "Forbidden: you can only access your own expenses" });
-    return;
-  }
-
-  const expenses = getExpensesByUser(userId);
-
-  res.status(200).json(expenses);
 };

@@ -6,6 +6,7 @@ import swaggerSpec from "./config/swagger";
 import expenseRoutes from "./routes/expenseRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import budgetRoutes from "./routes/budgetRoutes";
+import adminRoutes from "./routes/adminRoutes";
 
 const app: Express = express();
 
@@ -22,5 +23,6 @@ app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api/v1/expenses", expenseRoutes);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/budgets", budgetRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 export default app;

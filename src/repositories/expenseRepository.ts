@@ -1,54 +1,84 @@
+import { db } from "../config/firebase";
 import { Expense } from "../models/Expense";
 
-let expenses: Expense[] = [];
+const collectionName = "expenses";
 
-export const getAllExpenses = (): Expense[] => {
-  return expenses;
+export const getAllExpenses = async (): Promise<Expense[]> => {
+  const snapshot = await db.collection(collectionName).get();
+
+  return snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...(doc.data() as Omit<Expense, "id">)
+  }));
 };
 
-export const getExpenseById = (id: string): Expense | undefined => {
-  return expenses.find((expense) => expense.id === id);
-};
+export const getExpenseById = async (id: string): Promise<Expense | null> => {
+  const doc = await db.collection(collectionName).doc(id).get();
 
-export const createExpense = (expense: Expense): Expense => {
-  const newExpense: Expense = {
-    ...expense,
-    id: Date.now().toString()
-  };
-
-  expenses.push(newExpense);
-  return newExpense;
-};
-
-export const updateExpense = (
-  id: string,
-  updatedExpense: Expense
-): Expense | null => {
-  const index = expenses.findIndex((expense) => expense.id === id);
-
-  if (index === -1) {
+  if (!doc.exists) {
     return null;
   }
 
-  expenses[index] = {
-    ...updatedExpense,
-    id
+  return {
+    id: doc.id,
+    ...(doc.data() as Omit<Expense, "id">)
   };
-
-  return expenses[index];
 };
 
-export const deleteExpense = (id: string): boolean => {
-  const index = expenses.findIndex((expense) => expense.id === id);
+export const getExpensesByUserId = async (
+  userId: string
+): Promise<Expense[]> => {
+  const snapshot = await db
+    .collection(collectionName)
+    .where("userId", "==", userId)
+    .get();
 
-  if (index === -1) {
+  return snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...(doc.data() as Omit<Expense, "id">)
+  }));
+};
+
+export const createExpense = async (expense: Expense): Promise<Expense> => {
+  const { id, ...expenseData } = expense;
+
+  const docRef = await db.collection(collectionName).add(expenseData);
+
+  return {
+    id: docRef.id,
+    ...expenseData
+  };
+};
+
+export const updateExpense = async (
+  id: string,
+  updatedExpense: Partial<Expense>
+): Promise<Expense | null> => {
+  const docRef = db.collection("expenses").doc(id);
+  const doc = await docRef.get();
+
+  if (!doc.exists) {
+    return null;
+  }
+
+  await docRef.update(updatedExpense);
+
+  const updatedDoc = await docRef.get();
+
+  return {
+    id: updatedDoc.id,
+    ...(updatedDoc.data() as Omit<Expense, "id">)
+  };
+};
+
+export const deleteExpense = async (id: string): Promise<boolean> => {
+  const docRef = db.collection(collectionName).doc(id);
+  const doc = await docRef.get();
+
+  if (!doc.exists) {
     return false;
   }
 
-  expenses.splice(index, 1);
+  await docRef.delete();
   return true;
-};
-
-export const getExpensesByUserId = (userId: string): Expense[] => {
-  return expenses.filter((expense) => expense.userId === userId);
 };
